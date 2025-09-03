@@ -1,7 +1,7 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import { LogOut, Users, BookOpen, FileText, GraduationCap } from 'lucide-react';
 
 export default function Dashboard() {
@@ -116,8 +116,8 @@ export default function Dashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button className="w-full">
-                  View My Results
+                <Button className="w-full" asChild>
+                  <Link to="/student/results">View My Results</Link>
                 </Button>
               </CardContent>
             </Card>
@@ -153,17 +153,23 @@ export default function Dashboard() {
           <div className="mt-8">
             <h3 className="text-xl font-semibold text-foreground mb-4">Quick Actions</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Button variant="outline" className="h-20 flex-col space-y-2">
-                <Users className="h-6 w-6" />
-                <span>Manage Students</span>
+              <Button variant="outline" className="h-20 flex-col space-y-2" asChild>
+                <Link to="/admin/students">
+                  <Users className="h-6 w-6" />
+                  <span>Manage Students</span>
+                </Link>
               </Button>
-              <Button variant="outline" className="h-20 flex-col space-y-2">
-                <BookOpen className="h-6 w-6" />
-                <span>Manage Courses</span>
+              <Button variant="outline" className="h-20 flex-col space-y-2" asChild>
+                <Link to="/admin/courses">
+                  <BookOpen className="h-6 w-6" />
+                  <span>Manage Courses</span>
+                </Link>
               </Button>
-              <Button variant="outline" className="h-20 flex-col space-y-2">
-                <FileText className="h-6 w-6" />
-                <span>Add Results</span>
+              <Button variant="outline" className="h-20 flex-col space-y-2" asChild>
+                <Link to="/admin/results">
+                  <FileText className="h-6 w-6" />
+                  <span>Add Results</span>
+                </Link>
               </Button>
             </div>
           </div>

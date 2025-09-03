@@ -8,6 +8,10 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import AuthPage from "./components/auth/AuthPage";
 import Dashboard from "./pages/Dashboard";
+import CoursesPage from "./pages/admin/CoursesPage";
+import StudentsPage from "./pages/admin/StudentsPage";
+import ResultsPage from "./pages/admin/ResultsPage";
+import StudentResultPage from "./pages/student/StudentResultPage";
 import Unauthorized from "./pages/Unauthorized";
 import NotFound from "./pages/NotFound";
 
@@ -28,6 +32,38 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/courses" 
+              element={
+                <ProtectedRoute requiredRole="teacher">
+                  <CoursesPage />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/students" 
+              element={
+                <ProtectedRoute requiredRole="teacher">
+                  <StudentsPage />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/results" 
+              element={
+                <ProtectedRoute requiredRole="teacher">
+                  <ResultsPage />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/student/results" 
+              element={
+                <ProtectedRoute requiredRole="student">
+                  <StudentResultPage />
                 </ProtectedRoute>
               } 
             />
