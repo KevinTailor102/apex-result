@@ -195,6 +195,52 @@ export default function ResultsPage() {
     }
   };
 
+  const addRow = () => setRows((prev) => [...prev, { course_id: '', marks: '', max_marks: '100', exam_type: 'final', exam_date: '' }]);
+  const removeRow = (idx: number) => setRows((prev) => prev.filter((_, i) => i !== idx));
+  const updateRow = (idx: number, patch: Partial<{ course_id: string; marks: string; max_marks: string; exam_type: string; exam_date: string }>) =>
+    setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
+
+  const handleMultiSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!multiStudentId) {
+      toast({ title: "Error", description: "Please select a student", variant: "destructive" });
+      return;
+    }
+    const payload = rows
+      .filter((r) => r.course_id && r.marks && r.max_marks && r.exam_date)
+      .map((r) => {
+        const marks = parseFloat(r.marks);
+        const maxMarks = parseFloat(r.max_marks);
+        return {
+          student_id: multiStudentId,
+          course_id: r.course_id,
+          marks,
+          max_marks: maxMarks,
+          grade: calculateGrade(marks, maxMarks),
+          exam_type: r.exam_type,
+          exam_date: r.exam_date,
+        };
+      });
+
+    if (payload.length === 0) {
+      toast({ title: "Error", description: "Please add at least one valid row", variant: "destructive" });
+      return;
+    }
+
+    try {
+      const { error } = await supabase.from('results').insert(payload);
+      if (error) throw error;
+
+      toast({ title: "Success", description: `${payload.length} results added` });
+      setIsMultiDialogOpen(false);
+      setRows([{ course_id: '', marks: '', max_marks: '100', exam_type: 'final', exam_date: '' }]);
+      setMultiStudentId('');
+      fetchData();
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to add results", variant: "destructive" });
+    }
+  };
+
   const filteredResults = results.filter(result =>
     result.students?.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     result.students?.student_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
