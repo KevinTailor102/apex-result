@@ -3,9 +3,53 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Navigate, Link } from 'react-router-dom';
 import { LogOut, Users, BookOpen, FileText, GraduationCap } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 
 export default function Dashboard() {
   const { user, userRole, signOut } = useAuth();
+  const [stats, setStats] = useState({
+    totalStudents: 0,
+    totalCourses: 0,
+    totalResults: 0,
+    passRate: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (userRole === 'teacher') {
+      fetchDashboardStats();
+    }
+  }, [userRole]);
+
+  const fetchDashboardStats = async () => {
+    try {
+      const [studentsRes, coursesRes, resultsRes] = await Promise.all([
+        supabase.from('students').select('*', { count: 'exact', head: true }),
+        supabase.from('courses').select('*', { count: 'exact', head: true }),
+        supabase.from('results').select('grade', { count: 'exact' })
+      ]);
+
+      const totalStudents = studentsRes.count || 0;
+      const totalCourses = coursesRes.count || 0;
+      const totalResults = resultsRes.count || 0;
+      
+      // Calculate pass rate
+      const passedResults = resultsRes.data?.filter(result => result.grade !== 'F').length || 0;
+      const passRate = totalResults > 0 ? Math.round((passedResults / totalResults) * 100) : 0;
+
+      setStats({
+        totalStudents,
+        totalCourses,
+        totalResults,
+        passRate,
+      });
+    } catch (error) {
+      console.error('Failed to fetch dashboard stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!user) {
     return <Navigate to="/auth" replace />;
@@ -60,7 +104,7 @@ export default function Dashboard() {
                 <Users className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">0</div>
+                <div className="text-2xl font-bold">{loading ? '...' : stats.totalStudents}</div>
                 <p className="text-xs text-muted-foreground">
                   Registered students
                 </p>
@@ -73,7 +117,7 @@ export default function Dashboard() {
                 <BookOpen className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">0</div>
+                <div className="text-2xl font-bold">{loading ? '...' : stats.totalCourses}</div>
                 <p className="text-xs text-muted-foreground">
                   Available courses
                 </p>
@@ -86,7 +130,7 @@ export default function Dashboard() {
                 <FileText className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">0</div>
+                <div className="text-2xl font-bold">{loading ? '...' : stats.totalResults}</div>
                 <p className="text-xs text-muted-foreground">
                   Published results
                 </p>
@@ -99,7 +143,7 @@ export default function Dashboard() {
                 <GraduationCap className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">0%</div>
+                <div className="text-2xl font-bold">{loading ? '...' : `${stats.passRate}%`}</div>
                 <p className="text-xs text-muted-foreground">
                   Overall pass rate
                 </p>
