@@ -5,13 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Upload, FileSpreadsheet, Calculator, Search, Trash } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import GroupedResultsTable from '@/components/admin/GroupedResultsTable';
 
 interface Result {
   id: string;
@@ -542,64 +542,7 @@ export default function ResultsPage() {
             </div>
           </CardHeader>
           <CardContent>
-            {loading ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                <p className="mt-2 text-muted-foreground">Loading results...</p>
-              </div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Student</TableHead>
-                    <TableHead>Course</TableHead>
-                    <TableHead>Marks</TableHead>
-                    <TableHead>Grade</TableHead>
-                    <TableHead>Exam Type</TableHead>
-                    <TableHead>Date</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredResults.map((result) => (
-                    <TableRow key={result.id}>
-                      <TableCell>
-                        <div>
-                          <div className="font-medium">{result.students?.full_name}</div>
-                          <div className="text-sm text-muted-foreground">{result.students?.student_id}</div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div>
-                          <div className="font-medium">{result.courses?.course_name}</div>
-                          <div className="text-sm text-muted-foreground">{result.courses?.course_code}</div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">
-                          {result.marks}/{result.max_marks}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={result.grade === 'F' ? 'destructive' : 'default'}>
-                          {result.grade}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{result.exam_type}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        {result.exam_date ? new Date(result.exam_date).toLocaleDateString() : 'N/A'}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-            {!loading && filteredResults.length === 0 && (
-              <div className="text-center py-8">
-                <p className="text-muted-foreground">No results found</p>
-              </div>
-            )}
+            <GroupedResultsTable results={filteredResults} loading={loading} />
           </CardContent>
         </Card>
       </div>
