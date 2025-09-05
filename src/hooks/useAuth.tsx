@@ -25,20 +25,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (_event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
-        
+
         if (session?.user) {
-          // Fetch user role from profiles table
+          // Defer any Supabase calls to avoid deadlocks
           setTimeout(async () => {
+            const userId = session.user!.id;
+            const metadata = (session.user as any).user_metadata || {};
+            const fallbackRole = metadata.role || null;
+
+            // Try to read profile; create it if missing
             const { data: profile } = await supabase
               .from('profiles')
-              .select('role')
-              .eq('user_id', session.user.id)
-              .single();
-            
-            setUserRole(profile?.role || null);
+              .select('id, role, email')
+              .eq('user_id', userId)
+              .maybeSingle();
+
+            if (!profile) {
+              await supabase.from('profiles').insert({
+                user_id: userId,
+                full_name: metadata.full_name || session.user?.email?.split('@')[0],
+                email: session.user?.email,
+                role: fallbackRole || null,
+              });
+              setUserRole(fallbackRole);
+            } else {
+              setUserRole(profile.role || fallbackRole);
+            }
           }, 0);
         } else {
           setUserRole(null);
@@ -51,6 +66,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
+      // Fallback role from metadata while profile loads
+      const metaRole = (session?.user as any)?.user_metadata?.role || null;
+      if (!userRole && metaRole) setUserRole(metaRole);
       setLoading(false);
     });
 

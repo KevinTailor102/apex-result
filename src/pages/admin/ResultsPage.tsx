@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Upload, FileSpreadsheet, Calculator, Search } from 'lucide-react';
+import { Plus, Upload, FileSpreadsheet, Calculator, Search, Trash } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
 interface Result {
@@ -49,6 +49,11 @@ export default function ResultsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isExcelDialogOpen, setIsExcelDialogOpen] = useState(false);
+  const [isMultiDialogOpen, setIsMultiDialogOpen] = useState(false);
+  const [multiStudentId, setMultiStudentId] = useState<string>('');
+  const [rows, setRows] = useState<Array<{ course_id: string; marks: string; max_marks: string; exam_type: string; exam_date: string }>>([
+    { course_id: '', marks: '', max_marks: '100', exam_type: 'final', exam_date: '' }
+  ]);
 
   useEffect(() => {
     fetchData();
@@ -351,6 +356,121 @@ export default function ResultsPage() {
                     <Calculator className="h-4 w-4 mr-2" />
                     Add Result
                   </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={isMultiDialogOpen} onOpenChange={setIsMultiDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="secondary">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Multiple
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add Multiple Results</DialogTitle>
+                  <DialogDescription>Enter multiple subjects for one student</DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleMultiSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="multi_student">Student</Label>
+                    <Select value={multiStudentId} onValueChange={setMultiStudentId} required>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select student" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {students.map((student) => (
+                          <SelectItem key={student.id} value={student.id}>
+                            {student.student_id} - {student.full_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-3">
+                    {rows.map((row, idx) => (
+                      <div key={idx} className="grid grid-cols-7 gap-2 items-end">
+                        <div className="col-span-2 space-y-2">
+                          <Label>Course</Label>
+                          <Select value={row.course_id} onValueChange={(v) => updateRow(idx, { course_id: v })} required>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select course" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {courses.map((course) => (
+                                <SelectItem key={course.id} value={course.id}>
+                                  {course.course_code} - {course.course_name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Marks</Label>
+                          <Input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={row.marks}
+                            onChange={(e) => updateRow(idx, { marks: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Max</Label>
+                          <Input
+                            type="number"
+                            min="1"
+                            step="0.01"
+                            value={row.max_marks}
+                            onChange={(e) => updateRow(idx, { max_marks: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Type</Label>
+                          <Select value={row.exam_type} onValueChange={(v) => updateRow(idx, { exam_type: v })}>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="midterm">Midterm</SelectItem>
+                              <SelectItem value="final">Final</SelectItem>
+                              <SelectItem value="quiz">Quiz</SelectItem>
+                              <SelectItem value="assignment">Assignment</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Date</Label>
+                          <Input
+                            type="date"
+                            value={row.exam_date}
+                            onChange={(e) => updateRow(idx, { exam_date: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div className="flex items-end">
+                          <Button type="button" variant="outline" onClick={() => removeRow(idx)}>
+                            <Trash className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex justify-between">
+                    <Button type="button" variant="outline" onClick={addRow}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Row
+                    </Button>
+                    <Button type="submit">
+                      <Calculator className="h-4 w-4 mr-2" />
+                      Save Results
+                    </Button>
+                  </div>
                 </form>
               </DialogContent>
             </Dialog>

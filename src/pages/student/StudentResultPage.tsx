@@ -40,32 +40,34 @@ export default function StudentResultPage() {
   const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
   const [results, setResults] = useState<StudentResult[]>([]);
   const [loading, setLoading] = useState(true);
+  const effectiveRole = userRole ?? ((user as any)?.user_metadata?.role ?? null);
 
   useEffect(() => {
-    if (userRole === 'student') {
+    if (effectiveRole === 'student') {
       fetchStudentData();
     }
-  }, [userRole, user]);
+  }, [effectiveRole, user]);
 
   const fetchStudentData = async () => {
     if (!user) return;
 
     try {
-      // First, get the student profile using the user's email
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('email')
-        .eq('user_id', user.id)
-        .single();
-
-      if (profileError) throw profileError;
-
-      // Then get student details using the email
+      // Use the authenticated user's email to find the student record
+      const email = user.email;
+      if (!email) throw new Error('No email found for user');
+      
       const { data: studentData, error: studentError } = await supabase
         .from('students')
         .select('*')
-        .eq('email', profileData.email)
-        .single();
+        .eq('email', email)
+        .maybeSingle();
+
+      if (studentError) throw studentError;
+      if (!studentData) {
+        setStudentProfile(null);
+        return;
+      }
+      setStudentProfile(studentData);
 
       if (studentError) throw studentError;
       setStudentProfile(studentData);
@@ -142,7 +144,7 @@ export default function StudentResultPage() {
     return failedSubjects.length === 0 ? 'PASS' : 'FAIL';
   };
 
-  if (userRole !== 'student') {
+  if (effectiveRole !== 'student') {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Card>
