@@ -9,8 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function AuthPage() {
-  const { user, signIn, signUp, loading } = useAuth();
+  const { user, signIn, signUp, loading, resendVerification } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [signinEmail, setSigninEmail] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
 
   // Redirect if already authenticated
   if (user && !loading) {
@@ -79,6 +81,7 @@ export default function AuthPage() {
                     name="email"
                     type="email"
                     placeholder="Enter your email"
+                    onChange={(e) => setSigninEmail(e.target.value)}
                     required
                   />
                 </div>
@@ -100,6 +103,16 @@ export default function AuthPage() {
                   {isLoading ? 'Signing In...' : 'Sign In'}
                 </Button>
               </form>
+              <div className="mt-3 text-center text-sm text-muted-foreground">
+                Didn't get the verification email?{' '}
+                <button
+                  type="button"
+                  className="underline underline-offset-2 text-primary hover:opacity-80"
+                  onClick={() => signinEmail && resendVerification(signinEmail)}
+                >
+                  Resend
+                </button>
+              </div>
             </TabsContent>
             
             <TabsContent value="signup">
@@ -121,6 +134,7 @@ export default function AuthPage() {
                     name="email"
                     type="email"
                     placeholder="Enter your email"
+                    onChange={(e) => setSignupEmail(e.target.value)}
                     required
                   />
                 </div>
@@ -154,6 +168,16 @@ export default function AuthPage() {
                   {isLoading ? 'Creating Account...' : 'Create Account'}
                 </Button>
               </form>
+              <div className="mt-3 text-center text-sm text-muted-foreground">
+                Didn't get the verification email?{' '}
+                <button
+                  type="button"
+                  className="underline underline-offset-2 text-primary hover:opacity-80"
+                  onClick={() => signupEmail && resendVerification(signupEmail)}
+                >
+                  Resend
+                </button>
+              </div>
             </TabsContent>
           </Tabs>
         </CardContent>
