@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { LogOut, GraduationCap, Search, BarChart3, FileText } from 'lucide-react';
+import { Home, GraduationCap, Search, BarChart3, FileText } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useNavigate } from 'react-router-dom';
 import {
   Table,
   TableBody,
@@ -39,16 +39,16 @@ interface StudentAnalysis {
 }
 
 export default function StudentDashboard() {
-  const { user, signOut } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [enrollmentNumber, setEnrollmentNumber] = useState('');
   const [results, setResults] = useState<StudentResult[]>([]);
   const [analysis, setAnalysis] = useState<StudentAnalysis | null>(null);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'results' | 'analysis'>('results');
 
-  const handleSignOut = async () => {
-    await signOut();
+  const handleGoHome = () => {
+    navigate('/');
   };
 
   const searchResults = async () => {
@@ -196,11 +196,11 @@ export default function StudentDashboard() {
             </div>
             <div className="flex items-center space-x-4">
               <span className="text-sm text-muted-foreground">
-                Welcome, {user?.email}
+                Public Portal
               </span>
-              <Button variant="outline" size="sm" onClick={handleSignOut}>
-                <LogOut className="h-4 w-4 mr-2" />
-                Sign Out
+              <Button variant="outline" size="sm" onClick={handleGoHome}>
+                <Home className="h-4 w-4 mr-2" />
+                Home
               </Button>
             </div>
           </div>

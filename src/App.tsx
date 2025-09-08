@@ -38,11 +38,7 @@ const App = () => (
             />
             <Route 
               path="/student/dashboard" 
-              element={
-                <ProtectedRoute requiredRole="student">
-                  <StudentDashboard />
-                </ProtectedRoute>
-              } 
+              element={<StudentDashboard />} 
             />
             <Route 
               path="/admin/courses" 
