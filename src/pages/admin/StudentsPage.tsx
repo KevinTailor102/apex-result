@@ -27,7 +27,7 @@ interface Student {
 }
 
 export default function StudentsPage() {
-  const { userRole } = useAuth();
+  const { user, userRole } = useAuth();
   const { toast } = useToast();
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,7 +117,7 @@ export default function StudentsPage() {
       } else {
         const { error } = await supabase
           .from('students')
-          .insert([studentData]);
+          .insert([{ ...studentData, teacher_id: user?.id }]);
         if (error) throw error;
         toast({ title: "Success", description: "Student created successfully" });
       }

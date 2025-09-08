@@ -9,14 +9,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function AuthPage() {
-  const { user, signIn, signUp, loading, resendVerification } = useAuth();
+  const { user, userRole, signIn, signUp, loading, resendVerification } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [signinEmail, setSigninEmail] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
 
   // Redirect if already authenticated
   if (user && !loading) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={userRole === 'student' ? '/student/dashboard' : '/dashboard'} replace />;
   }
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
