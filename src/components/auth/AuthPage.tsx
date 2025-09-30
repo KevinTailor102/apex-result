@@ -16,7 +16,7 @@ export default function AuthPage() {
 
   // Redirect if already authenticated
   if (user && !loading) {
-    return <Navigate to={userRole === 'student' ? '/student/dashboard' : '/dashboard'} replace />;
+    return <Navigate to={userRole === 'student' ? '/student/results' : '/dashboard'} replace />;
   }
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
