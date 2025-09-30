@@ -38,9 +38,9 @@ export default function ProtectedRoute({ children, requiredRole }: ProtectedRout
       );
     }
     
-    // Redirect students to their dashboard, others to unauthorized
+    // Redirect students to their results, others to unauthorized
     if (userRole === 'student' && requiredRole === 'teacher') {
-      return <Navigate to="/student/dashboard" replace />;
+      return <Navigate to="/student/results" replace />;
     }
     if (userRole === 'teacher' && requiredRole === 'student') {
       return <Navigate to="/dashboard" replace />;

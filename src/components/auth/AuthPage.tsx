@@ -14,9 +14,23 @@ export default function AuthPage() {
   const [signinEmail, setSigninEmail] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
 
-  // Redirect if already authenticated
-  if (user && !loading) {
-    return <Navigate to={userRole === 'student' ? '/student/results' : '/dashboard'} replace />;
+  // Redirect only after role is known
+  if (user && userRole === 'student') {
+    return <Navigate to="/student/results" replace />;
+  }
+  if (user && userRole === 'teacher') {
+    return <Navigate to="/dashboard" replace />;
+  }
+  // If user is logged in but role not loaded yet, show a loader
+  if (user && userRole === null) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-2 text-muted-foreground">Loading your role...</p>
+        </div>
+      </div>
+    );
   }
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
