@@ -11,6 +11,7 @@ import Dashboard from "./pages/Dashboard";
 import CoursesPage from "./pages/admin/CoursesPage";
 import StudentsPage from "./pages/admin/StudentsPage";
 import ResultsPage from "./pages/admin/ResultsPage";
+import AnalyticsPage from "./pages/admin/AnalyticsPage";
 import StudentResultPage from "./pages/student/StudentResultPage";
 import StudentDashboard from "./pages/student/StudentDashboard";
 import Unauthorized from "./pages/Unauthorized";
@@ -61,6 +62,14 @@ const App = () => (
               element={
                 <ProtectedRoute requiredRole="teacher">
                   <ResultsPage />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/analytics" 
+              element={
+                <ProtectedRoute requiredRole="teacher">
+                  <AnalyticsPage />
                 </ProtectedRoute>
               } 
             />
