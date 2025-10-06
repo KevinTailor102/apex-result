@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { GraduationCap, Users, BookOpen, TrendingUp } from 'lucide-react';
 
 const Index = () => {
-  const { user, loading } = useAuth();
+  const { user, userRole, loading } = useAuth();
 
   if (loading) {
     return (
@@ -18,7 +18,21 @@ const Index = () => {
     );
   }
 
-  if (user) {
+  if (user && userRole === null) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-2 text-muted-foreground">Loading your role...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (user && userRole === 'student') {
+    return <Navigate to="/student/results" replace />;
+  }
+  if (user && userRole === 'teacher') {
     return <Navigate to="/dashboard" replace />;
   }
 
