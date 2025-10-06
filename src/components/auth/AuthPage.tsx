@@ -13,6 +13,7 @@ export default function AuthPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [signinEmail, setSigninEmail] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
+  const [selectedRole, setSelectedRole] = useState<string>('');
 
   // Redirect only after role is known
   if (user && userRole === 'student') {
@@ -53,9 +54,8 @@ export default function AuthPage() {
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
     const fullName = formData.get('fullName') as string;
-    const role = formData.get('role') as string;
 
-    await signUp(email, password, fullName, role);
+    await signUp(email, password, fullName, selectedRole);
     setIsLoading(false);
   };
 
@@ -164,7 +164,7 @@ export default function AuthPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-role">Role</Label>
-                  <Select name="role" required>
+                  <Select value={selectedRole} onValueChange={setSelectedRole} required>
                     <SelectTrigger>
                       <SelectValue placeholder="Select your role" />
                     </SelectTrigger>
@@ -177,7 +177,7 @@ export default function AuthPage() {
                 <Button 
                   type="submit" 
                   className="w-full" 
-                  disabled={isLoading}
+                  disabled={isLoading || !selectedRole}
                 >
                   {isLoading ? 'Creating Account...' : 'Create Account'}
                 </Button>
