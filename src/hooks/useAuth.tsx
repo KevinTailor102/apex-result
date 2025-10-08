@@ -16,6 +16,16 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Normalize role to allowed values only
+function normalizeRole(role: any): 'student' | 'teacher' | null {
+  if (role === 'student' || role === 'teacher') return role;
+  if (typeof role === 'string') {
+    const r = role.toLowerCase();
+    if (r === 'student' || r === 'teacher') return r as 'student' | 'teacher';
+  }
+  return null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -35,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setTimeout(async () => {
             const userId = session.user!.id;
             const metadata = (session.user as any).user_metadata || {};
-            const fallbackRole = metadata.role || null;
+            const metaRole = normalizeRole(metadata.role);
 
             // Try to read profile; create it if missing
             const { data: profile } = await supabase
@@ -44,17 +54,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               .eq('user_id', userId)
               .maybeSingle();
 
+            let finalRole: 'student' | 'teacher' | null = null;
+
             if (!profile) {
+              const roleToSet = metaRole; // only set when valid
               await supabase.from('profiles').insert({
                 user_id: userId,
                 full_name: metadata.full_name || session.user?.email?.split('@')[0],
                 email: session.user?.email,
-                role: fallbackRole || null,
+                role: roleToSet,
               });
-              setUserRole(fallbackRole);
+              finalRole = roleToSet;
             } else {
-              setUserRole(profile.role || fallbackRole);
+              const profileRole = normalizeRole(profile.role);
+              if (!profileRole && metaRole) {
+                // backfill missing role from metadata
+                await supabase
+                  .from('profiles')
+                  .update({ role: metaRole })
+                  .eq('id', profile.id);
+                finalRole = metaRole;
+              } else {
+                finalRole = profileRole || metaRole;
+              }
             }
+
+            setUserRole(finalRole);
           }, 0);
         } else {
           setUserRole(null);
@@ -68,8 +93,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(session);
       setUser(session?.user ?? null);
       // Fallback role from metadata while profile loads
-      const metaRole = (session?.user as any)?.user_metadata?.role || null;
-      if (!userRole && metaRole) setUserRole(metaRole);
+      const metaRoleNorm = normalizeRole((session?.user as any)?.user_metadata?.role);
+      if (!userRole && metaRoleNorm) setUserRole(metaRoleNorm);
       setLoading(false);
     });
 
@@ -95,6 +120,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signUp = async (email: string, password: string, fullName: string, role: string) => {
     const redirectUrl = `${window.location.origin}/`;
+    const safeRole = normalizeRole(role);
     
     const { error } = await supabase.auth.signUp({
       email,
@@ -103,7 +129,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         emailRedirectTo: redirectUrl,
         data: {
           full_name: fullName,
-          role: role,
+          role: safeRole,
         }
       }
     });
