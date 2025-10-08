@@ -15,6 +15,19 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from 'recharts';
 
 interface StudentResult {
   course_code: string;
@@ -331,86 +344,206 @@ export default function StudentResultsPage() {
 
         {/* Analysis Tab */}
         {activeTab === 'analysis' && analysis && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">SPI</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.spi}</div>
-                <p className="text-xs text-muted-foreground">Semester Performance Index</p>
-              </CardContent>
-            </Card>
+          <div className="space-y-6">
+            {/* Summary Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">SPI</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{analysis.spi}</div>
+                  <p className="text-xs text-muted-foreground">Semester Performance Index</p>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">CPI</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.cpi}</div>
-                <p className="text-xs text-muted-foreground">Cumulative Performance Index</p>
-              </CardContent>
-            </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">CPI</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{analysis.cpi}</div>
+                  <p className="text-xs text-muted-foreground">Cumulative Performance Index</p>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">CGPA</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.cgpa}</div>
-                <p className="text-xs text-muted-foreground">Cumulative Grade Point Average</p>
-              </CardContent>
-            </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">CGPA</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{analysis.cgpa}</div>
+                  <p className="text-xs text-muted-foreground">Cumulative Grade Point Average</p>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Total Credits</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.totalCredits}</div>
-                <p className="text-xs text-muted-foreground">Credits earned</p>
-              </CardContent>
-            </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">Total Credits</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{analysis.totalCredits}</div>
+                  <p className="text-xs text-muted-foreground">Credits earned</p>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Total Subjects</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.totalSubjects}</div>
-                <p className="text-xs text-muted-foreground">Subjects taken</p>
-              </CardContent>
-            </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">Total Subjects</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{analysis.totalSubjects}</div>
+                  <p className="text-xs text-muted-foreground">Subjects taken</p>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Passed</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-green-600">{analysis.passedSubjects}</div>
-                <p className="text-xs text-muted-foreground">Subjects passed</p>
-              </CardContent>
-            </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">Passed</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-green-600">{analysis.passedSubjects}</div>
+                  <p className="text-xs text-muted-foreground">Subjects passed</p>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Failed</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-destructive">{analysis.failedSubjects}</div>
-                <p className="text-xs text-muted-foreground">Subjects failed</p>
-              </CardContent>
-            </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">Failed</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-destructive">{analysis.failedSubjects}</div>
+                  <p className="text-xs text-muted-foreground">Subjects failed</p>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Pass Rate</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.passRate}%</div>
-                <p className="text-xs text-muted-foreground">Overall pass rate</p>
-              </CardContent>
-            </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">Pass Rate</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{analysis.passRate}%</div>
+                  <p className="text-xs text-muted-foreground">Overall pass rate</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Charts Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Grade Distribution Pie Chart */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Grade Distribution</CardTitle>
+                  <CardDescription>Visual breakdown of your grades</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={(() => {
+                          const gradeCount: { [key: string]: number } = {};
+                          results.forEach(r => {
+                            gradeCount[r.grade] = (gradeCount[r.grade] || 0) + 1;
+                          });
+                          return Object.entries(gradeCount).map(([grade, count]) => ({
+                            name: grade,
+                            value: count,
+                          }));
+                        })()}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        {(() => {
+                          const COLORS = ['#22c55e', '#10b981', '#84cc16', '#eab308', '#f97316', '#ef4444'];
+                          const gradeCount: { [key: string]: number } = {};
+                          results.forEach(r => {
+                            gradeCount[r.grade] = (gradeCount[r.grade] || 0) + 1;
+                          });
+                          return Object.keys(gradeCount).map((_, index) => (
+                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                          ));
+                        })()}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              {/* Pass/Fail Status */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Performance Overview</CardTitle>
+                  <CardDescription>Pass vs Fail subjects</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={[
+                          { name: 'Passed', value: analysis.passedSubjects },
+                          { name: 'Failed', value: analysis.failedSubjects },
+                        ]}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        <Cell fill="#22c55e" />
+                        <Cell fill="#ef4444" />
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              {/* Marks Distribution Bar Chart */}
+              <Card className="lg:col-span-2">
+                <CardHeader>
+                  <CardTitle>Subject-wise Marks</CardTitle>
+                  <CardDescription>Comparison of marks across all subjects</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={results.map(r => ({
+                      subject: r.course_code,
+                      marks: r.marks,
+                      maxMarks: r.max_marks,
+                      percentage: (r.marks / r.max_marks) * 100,
+                    }))}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="subject" />
+                      <YAxis />
+                      <Tooltip 
+                        content={({ active, payload }) => {
+                          if (active && payload && payload.length) {
+                            return (
+                              <div className="bg-card border border-border p-2 rounded shadow-lg">
+                                <p className="font-medium">{payload[0].payload.subject}</p>
+                                <p className="text-sm">Marks: {payload[0].payload.marks}/{payload[0].payload.maxMarks}</p>
+                                <p className="text-sm">Percentage: {payload[0].payload.percentage.toFixed(2)}%</p>
+                              </div>
+                            );
+                          }
+                          return null;
+                        }}
+                      />
+                      <Legend />
+                      <Bar dataKey="marks" fill="#3b82f6" name="Marks Obtained" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         )}
 
