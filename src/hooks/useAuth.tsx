@@ -47,39 +47,63 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const metadata = (session.user as any).user_metadata || {};
             const metaRole = normalizeRole(metadata.role);
 
-            // Try to read profile; create it if missing
-            const { data: profile } = await supabase
-              .from('profiles')
-              .select('id, role, email')
-              .eq('user_id', userId)
-              .maybeSingle();
+            try {
+              // Try to read profile; create it if missing
+              const { data: profile, error: profileErr } = await supabase
+                .from('profiles')
+                .select('id, role, email')
+                .eq('user_id', userId)
+                .maybeSingle();
 
-            let finalRole: 'student' | 'teacher' | null = null;
+              if (profileErr) {
+                console.debug('[auth] profile fetch error', profileErr);
+              }
 
-            if (!profile) {
-              const roleToSet = metaRole; // only set when valid
-              await supabase.from('profiles').insert({
-                user_id: userId,
-                full_name: metadata.full_name || session.user?.email?.split('@')[0],
-                email: session.user?.email,
-                role: roleToSet,
-              });
-              finalRole = roleToSet;
-            } else {
-              const profileRole = normalizeRole(profile.role);
-              if (!profileRole && metaRole) {
-                // backfill missing role from metadata
-                await supabase
-                  .from('profiles')
-                  .update({ role: metaRole })
-                  .eq('id', profile.id);
+              let finalRole: 'student' | 'teacher' | null = null;
+
+              if (!profile) {
+                // Create new profile, prefer metaRole if present
+                const insertPayload: any = {
+                  user_id: userId,
+                  full_name: metadata.full_name || session.user?.email?.split('@')[0],
+                  email: session.user?.email,
+                  role: metaRole,
+                };
+                const { error: insertErr } = await supabase.from('profiles').insert(insertPayload);
+                if (insertErr) console.debug('[auth] profile insert error', insertErr);
                 finalRole = metaRole;
               } else {
-                finalRole = profileRole || metaRole;
-              }
-            }
+                const profileRole = normalizeRole(profile.role);
 
-            setUserRole(finalRole);
+                // If both exist and conflict, trust auth metadata and correct profile
+                if (metaRole && profileRole && metaRole !== profileRole) {
+                  const { error: updateErr } = await supabase
+                    .from('profiles')
+                    .update({ role: metaRole })
+                    .eq('id', profile.id);
+                  if (updateErr) console.debug('[auth] profile role correction error', updateErr);
+                  finalRole = metaRole;
+                } else if (profileRole) {
+                  finalRole = profileRole;
+                } else if (metaRole) {
+                  // backfill missing role from metadata
+                  const { error: backfillErr } = await supabase
+                    .from('profiles')
+                    .update({ role: metaRole })
+                    .eq('id', profile.id);
+                  if (backfillErr) console.debug('[auth] profile role backfill error', backfillErr);
+                  finalRole = metaRole;
+                } else {
+                  finalRole = null;
+                }
+              }
+
+              console.debug('[auth] resolved role', { metaRole, finalRole });
+              setUserRole(finalRole);
+            } catch (e) {
+              console.debug('[auth] unexpected error resolving role', e);
+              setUserRole(metaRole || null);
+            }
           }, 0);
         } else {
           setUserRole(null);
