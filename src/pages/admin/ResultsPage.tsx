@@ -133,67 +133,99 @@ export default function ResultsPage() {
     }
   };
 
-  const handleExcelUpload = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const file = formData.get('excel_file') as File;
-    
-    if (!file) {
+ const handleExcelUpload = async (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  const formData = new FormData(e.currentTarget);
+  const file = formData.get("excel_file") as File;
+
+  if (!file) {
+    toast({
+      title: "Error",
+      description: "Please select an Excel file",
+      variant: "destructive",
+    });
+    return;
+  }
+
+  try {
+    const data = await file.arrayBuffer();
+    const workbook = XLSX.read(data);
+    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+    console.log("Students sample:", students.slice(0, 3));
+    console.log("Courses sample:", courses.slice(0, 3));
+
+    const resultsToInsert = jsonData
+      .map((row: any) => {
+        const marks = parseFloat(row.marks || row.Marks || 0);
+        const maxMarks = parseFloat(row.max_marks || row["Max Marks"] || 100);
+
+        const student = students.find(
+          (s) =>
+            s.student_id.toString().trim() ===
+              (row.student_id?.toString().trim() ||
+                row["Student ID"]?.toString().trim()) ||
+            false
+        );
+
+        const course = courses.find(
+          (c) =>
+            c.course_code.toString().trim().toLowerCase() ===
+              (row.course_code?.toString().trim().toLowerCase() ||
+                row["Course Code"]?.toString().trim().toLowerCase()) ||
+            false
+        );
+
+        if (!student || !course) {
+          console.warn("Unmatched entry:", row);
+        }
+        console.log("Row:", row);
+          console.log("Matched student:", student);
+          console.log("Matched course:", course);
+
+        return {
+          student_id: student?.id,
+          course_id: course?.id,
+          marks,
+          max_marks: maxMarks,
+          grade: calculateGrade(marks, maxMarks),
+          exam_type: row.exam_type || row["Exam Type"] || "final",
+          exam_date:
+            row.exam_date || row["Exam Date"] || new Date().toISOString().split("T")[0],
+        };
+
+      })
+      .filter((result) => result.student_id && result.course_id);
+
+    if (resultsToInsert.length === 0) {
       toast({
         title: "Error",
-        description: "Please select an Excel file",
+        description: "No valid results found in Excel file. Check student_id and course_code mappings.",
         variant: "destructive",
       });
       return;
     }
 
-    try {
-      const data = await file.arrayBuffer();
-      const workbook = XLSX.read(data);
-      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-      const jsonData = XLSX.utils.sheet_to_json(worksheet);
+    const { error } = await supabase.from("results").insert(resultsToInsert);
+    if (error) throw error;
 
-      const resultsToInsert = jsonData.map((row: any) => {
-        const marks = parseFloat(row.marks || row.Marks || 0);
-        const maxMarks = parseFloat(row.max_marks || row['Max Marks'] || 100);
-        
-        return {
-          student_id: students.find(s => s.student_id === row.student_id || s.student_id === row['Student ID'])?.id,
-          course_id: courses.find(c => c.course_code === row.course_code || c.course_code === row['Course Code'])?.id,
-          marks,
-          max_marks: maxMarks,
-          grade: calculateGrade(marks, maxMarks),
-          exam_type: row.exam_type || row['Exam Type'] || 'final',
-          exam_date: row.exam_date || row['Exam Date'] || new Date().toISOString().split('T')[0],
-        };
-      }).filter(result => result.student_id && result.course_id);
+    toast({
+      title: "Success",
+      description: `${resultsToInsert.length} results uploaded successfully`,
+    });
+    setIsExcelDialogOpen(false);
+    fetchData();
+  } catch (error) {
+    console.error("Excel processing error:", error);
+    toast({
+      title: "Error",
+      description: "Failed to process Excel file",
+      variant: "destructive",
+    });
+  }
+};
 
-      if (resultsToInsert.length === 0) {
-        toast({
-          title: "Error",
-          description: "No valid results found in Excel file",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const { error } = await supabase.from('results').insert(resultsToInsert);
-      if (error) throw error;
-
-      toast({ 
-        title: "Success", 
-        description: `${resultsToInsert.length} results uploaded successfully` 
-      });
-      setIsExcelDialogOpen(false);
-      fetchData();
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to process Excel file",
-        variant: "destructive",
-      });
-    }
-  };
 
   const addRow = () => setRows((prev) => [...prev, { course_id: '', marks: '', max_marks: '100', exam_type: 'final', exam_date: '' }]);
   const removeRow = (idx: number) => setRows((prev) => prev.filter((_, i) => i !== idx));
